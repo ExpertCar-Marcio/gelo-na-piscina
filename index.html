@@ -39,6 +39,7 @@ h2{font-size:24px;line-height:1.2;margin:0 0 16px}
 .cube b.long{font-size:15px}
 @container(max-width:940px){.res{flex-wrap:nowrap;gap:20px}.panel{flex:1 1 0}.pic{flex:none}.cube{width:112px;margin-right:-86px}.cube b{font-size:15px}.cube b.long{font-size:12px}}
 @container(max-width:640px){.acts{left:16px;right:16px;justify-content:space-between}.res{flex-wrap:wrap}.panel{flex:1 1 100%}.pic{margin-inline:auto}.cube{width:150px;margin-right:-22px}.cube b{font-size:19px}.cube b.long{font-size:15px}}
+@container(max-width:359px){.cube{width:120px;margin-right:-34px}.cube b{font-size:16px}.cube b.long{font-size:12px}.panel{padding-inline:16px}#big{font-size:46px}#big.curto{font-size:60px}}
 form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 56px;padding-block:36px}
 @media(max-width:680px){form{grid-template-columns:minmax(0,1fr)}}
 fieldset{border:0;margin:0;padding:0}legend{font-size:24px;font-weight:700;padding:0;margin-bottom:12px}
@@ -82,7 +83,9 @@ dialog.ios .and{order:2}dialog button{margin-top:20px;width:100%;min-height:44px
 #pix.one{grid-template-columns:minmax(0,560px)}#pix.one #cod{height:64px}
 @media(max-width:560px){#pix{grid-template-columns:minmax(0,1fr)}#qr{width:220px;margin:auto}}
 #bar{display:none}
-@media(max-width:680px){#bar{display:block;position:sticky;bottom:0;background:var(--deep);color:#fff;text-align:center;padding:10px 16px;font-weight:500}}
+@media(max-width:680px){#bar{display:flex;align-items:center;justify-content:center;gap:4px 16px;position:sticky;bottom:0;z-index:2;background:#003f4c;color:#fff;border-top:4px solid #ffe45c;box-shadow:0 -6px 18px #0005;padding:10px 16px 12px}
+#bar b{flex:none;font-size:clamp(32px,10vw,42px);line-height:1.1;color:#ffe45c;font-variant-numeric:tabular-nums}#bar b.longo{font-size:clamp(26px,7.6vw,34px)}
+#bar span{font-size:17px;line-height:1.25;font-weight:700}#bar i{display:block;font-style:normal}html{scroll-padding-bottom:90px}}
 </style></head><body>
 <div class="hero"><header class="top"><div class="in"><h1>Quanto gelo para esfriar a piscina?</h1></div></header>
 <section class="water"><div class="in res"><div class="panel" aria-live="polite"><p id="lead"></p><p id="big"></p><p id="sub"></p><p id="extra"></p><p id="warn" hidden></p></div>
@@ -176,7 +179,11 @@ const cube=k=>{const t=k===null?'':kgTxt(k);$('ck').textContent=t;$('ck').classN
 function show(lead,big,sub,extra,warn){
   $('lead').textContent=lead;$('big').textContent=big;$('big').classList.toggle('on',big!=='—'&&big!=='0 kg');$('big').classList.toggle('curto',big.length<=7);$('sub').hidden=!sub;$('sub').className=sub.includes('a menos que')?'down':'';$('sub').textContent=sub;$('extra').textContent=extra;
   $('warn').hidden=!warn;$('warn').textContent=warn||'';
-  $('bar').textContent=big==='—'?lead:big+' · '+sub;
+  const n=document.createElement('b'),t=document.createElement('span');
+  if(big!=='—'){n.textContent=big;n.className=big.length>7?'longo':''}
+  // preço em linha própria: "15 sacos de 5 kg, R$ 40,00"
+  for(const x of(big==='—'?lead:sub).split(/, (?=R\$)/)){const l=document.createElement('i');l.textContent=x;t.append(l)}
+  $('bar').replaceChildren(...(big==='—'?[t]:[n,t]));
 }
 function calc(){
   const shape=pick('shape'),mode=pick('mode'),ti=+pick('gelo'),m=pick('marg')/100,a=+$('t0').value,b=+$('t1').value;
