@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gelo na piscina</title>
+<meta name="description" content="Calcule quanto gelo colocar na piscina para baixar a temperatura da água.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icone-180.png"><link rel="icon" href="icone-192.png"><meta name="theme-color" content="#ffdf85"><meta name="apple-mobile-web-app-title" content="Gelo na piscina">
+<style>
+@font-face{font-family:Rubik;src:url(rubik.woff2) format("woff2");font-weight:300 900;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#062a35);--ink:light-dark(#0b2f3a,#e9f8fa);--deep:#00505f;--line:light-dark(#7d989f,#5f8b96);--soft:light-dark(#e2f5f6,#0d3c49);--hot:#ff5b3a;--btn:light-dark(#08748b,#8fe3ec);--btnink:light-dark(#fff,#062a35);--err:light-dark(#b3260b,#ffb09f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+.in{width:100%;max-width:1080px;margin:auto;padding-inline:max(16px,4vw)}
+.hero{container-type:inline-size;color:#fff;background:#0d4a78}
+.top,.water{--w:max(100cqw,1190px);background-repeat:no-repeat;background-position:74% 0}
+.top{height:calc(var(--w)*.16);background-image:url(topo.jpg);background-size:var(--w) 100%}
+.top .in{height:55%;display:flex;align-items:center}
+h1{font-size:clamp(30px,3.8vw,64px);line-height:1.05;margin:0;color:#0b2f4a;text-wrap:balance}
+h2{font-size:24px;line-height:1.2;margin:0 0 16px}
+.water{background-image:url(agua.jpg);background-size:var(--w) 100%;padding-block:8px 84px}
+.water{position:relative}
+.acts{position:absolute;bottom:20px;right:max(16px,calc(50cqw - 620px));display:flex;gap:12px;justify-content:flex-end}
+.acts button{min-height:44px;padding:8px 18px;border:1.5px solid #d8f3fb;border-radius:10px;background:#0b4a6e;color:#fff;font:500 16px Rubik,sans-serif;cursor:pointer}.acts button:hover{background:#08748b}
+.res{display:flex;flex-wrap:wrap;gap:20px 32px;align-items:center;justify-content:space-between}
+.panel{flex:0 1 460px;padding:18px 24px 20px;border-radius:18px;background:#0b4a6ec7;border:1px solid #ffffff59;box-shadow:0 10px 30px #04294a66}
+.panel p{margin:0}#lead{font-size:18px}
+#big{font-size:clamp(52px,9cqw,92px);font-weight:700;line-height:1.1;color:#dff6ff;text-shadow:0 0 22px #7fdcf5b3;font-variant-numeric:tabular-nums;white-space:nowrap}
+#sub{display:inline-flex;align-items:center;gap:8px;margin:6px 0 10px!important;padding:7px 14px;border-radius:10px;background:#ffffff2e;font-size:18px;font-weight:500}
+#sub.down::before{content:"";flex:none;width:12px;height:18px;background:#9be8fa;clip-path:polygon(33% 0,67% 0,67% 50%,100% 50%,50% 100%,0 50%,33% 50%)}
+#warn{margin-top:14px!important;background:#fff;color:#7c1d08;border-radius:10px;padding:10px 14px}
+.pic{display:flex;align-items:flex-end;margin-inline:auto 0}
+.cube{position:relative;width:150px;aspect-ratio:379/303;background:url(cubo.webp) center/100% 100%;margin-right:-22px}
+.cube b{position:absolute;left:51%;top:49%;transform:translate(-50%,-50%);color:#0b3a66;font-size:19px;font-weight:700;white-space:nowrap}
+#therm{width:210px;height:250px}
+.cube b.long{font-size:15px}
+@container(max-width:940px){.res{flex-wrap:nowrap;gap:20px}.panel{flex:1 1 0}.pic{flex:none}.cube{width:112px;margin-right:-86px}.cube b{font-size:15px}.cube b.long{font-size:12px}}
+@container(max-width:640px){.acts{left:16px;right:16px;justify-content:space-between}.res{flex-wrap:wrap}.panel{flex:1 1 100%}.pic{margin-inline:auto}.cube{width:150px;margin-right:-22px}.cube b{font-size:19px}.cube b.long{font-size:15px}}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 56px;padding-block:36px}
+@media(max-width:680px){form{grid-template-columns:minmax(0,1fr)}}
+fieldset{border:0;margin:0;padding:0}legend{font-size:24px;font-weight:700;padding:0;margin-bottom:12px}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.seg label{position:relative;flex:1 1 auto}
+.seg input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.seg span{display:grid;place-items:center;min-height:44px;padding:6px 14px;border:1.5px solid var(--line);border-radius:10px;text-align:center}
+.seg input:checked+span{background:var(--btn);border-color:var(--btn);color:var(--btnink);font-weight:500}
+:focus-visible,.seg input:focus-visible+span{outline:3px solid var(--hot);outline-offset:2px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px;margin-bottom:14px;align-items:end}
+.f{display:block;font-weight:500}.f span{display:flex;align-items:center;margin-top:4px;border:1.5px solid var(--line);border-radius:10px;padding-right:12px;font-weight:400}
+.f span:focus-within{outline:3px solid var(--hot);outline-offset:1px}
+.f input{flex:1;width:100%;height:46px;border:0;background:none;color:inherit;font:16px Rubik,sans-serif;padding:0 12px;outline:0}
+.f input[aria-invalid=true]{color:var(--err);font-weight:700}
+small{display:block;font-size:14px;margin:0 0 14px}
+.sl{display:block;font-weight:500;margin-bottom:14px}.sl b{float:right;font-size:20px}
+input[type=range]{display:block;width:100%;height:44px;margin:0;accent-color:var(--hot);cursor:pointer}
+.cmp{background:var(--soft);padding-block:36px}
+.cmp button{display:grid;grid-template-columns:60px minmax(0,1fr) 92px;gap:12px;align-items:center;width:100%;min-height:44px;background:none;border:0;border-radius:8px;color:inherit;font:16px Rubik,sans-serif;text-align:left;cursor:pointer;padding:0}
+.cmp i{display:block;height:22px;border-radius:6px;background:light-dark(#4db4c4,#3d92a3)}
+.cmp button[aria-pressed=true]{font-weight:700}.cmp button[aria-pressed=true] i{background:var(--hot)}
+.cmp em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.tips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 56px;padding-block:36px 48px}
+dialog{width:min(480px,calc(100vw - 32px));max-height:calc(100% - 32px);overflow:auto;border:0;border-radius:18px;padding:24px;background:var(--bg);color:var(--ink)}dialog::backdrop{background:#04294ab3}
+dialog h3{font-size:18px;margin:18px 0 6px}dialog ol{margin:0;padding-left:22px}dialog li{margin-bottom:6px}dialog h2{margin:0}dialog .sis{display:flex;flex-direction:column}
+dialog.ios .and{order:2}dialog button{margin-top:20px;width:100%;min-height:44px;border:0;border-radius:10px;background:var(--btn);color:var(--btnink);font:500 16px Rubik,sans-serif;cursor:pointer}
+.doa{background:var(--soft);padding-block:36px}.doa p{margin:0 0 16px;max-width:62ch}
+.doa button{min-height:44px;padding:8px 20px;border:1.5px solid var(--btn);border-radius:10px;background:none;color:inherit;font:500 16px Rubik,sans-serif;cursor:pointer}
+.doa button.main{background:var(--btn);color:var(--btnink)}
+#pix{display:grid;grid-template-columns:260px minmax(0,1fr);gap:20px 32px;margin-top:20px;align-items:start}
+#qr{background:#fff;border-radius:12px;padding:6px}#qr svg{display:block;width:100%;height:auto}
+#pix .f{max-width:260px;margin-bottom:14px}#cod{display:block;width:100%;height:92px;margin:4px 0 12px;padding:10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:inherit;font:14px/1.4 ui-monospace,monospace;resize:none;overflow-wrap:anywhere}
+#pix.one{grid-template-columns:minmax(0,560px)}#pix.one #cod{height:64px}
+@media(max-width:560px){#pix{grid-template-columns:minmax(0,1fr)}#qr{width:220px;margin:auto}}
+@media(max-width:680px){.tips{grid-template-columns:minmax(0,1fr)}}
+.tips ul{margin:0;padding-left:20px}.tips li{margin-bottom:8px}.tips p{margin:0 0 10px}
+#bar{display:none}
+@media(max-width:680px){#bar{display:block;position:sticky;bottom:0;background:var(--deep);color:#fff;text-align:center;padding:10px 16px;font-weight:500}}
+</style></head><body>
+<div class="hero"><header class="top"><div class="in"><h1>Quanto gelo para esfriar a piscina?</h1></div></header>
+<section class="water"><div class="in res"><div class="panel" aria-live="polite"><p id="lead"></p><p id="big"></p><p id="sub"></p><p id="extra"></p><p id="warn" hidden></p></div>
+<div class="pic" aria-hidden="true"><div class="cube"><b id="ck"></b></div><svg id="therm" viewBox="0 0 210 250"></svg></div></div><div class="acts"><button type="button" id="instalar">Instalar no celular</button><button type="button" id="padrao" aria-label="Reset: voltar aos valores padrão">Reset</button></div></section></div>
+<main><form class="in" id="form">
+<fieldset><legend>Sua piscina</legend>
+<div class="seg" role="radiogroup" aria-label="Formato da piscina">
+<label><input type="radio" name="shape" id="s-ret" value="ret" checked><span>Retangular</span></label>
+<label><input type="radio" name="shape" id="s-red" value="red"><span>Redonda</span></label>
+<label><input type="radio" name="shape" id="s-oval" value="oval"><span>Oval</span></label>
+<label><input type="radio" name="shape" id="s-lit" value="lit"><span>Já sei os litros</span></label></div>
+<div class="row">
+<label class="f" data-for="ret oval">Comprimento<span><input id="comp" inputmode="decimal" autocomplete="off" value="3">m</span></label>
+<label class="f" data-for="ret oval">Largura<span><input id="larg" inputmode="decimal" autocomplete="off" value="2">m</span></label>
+<label class="f" data-for="red">Diâmetro<span><input id="diam" inputmode="decimal" autocomplete="off" value="3">m</span></label>
+<label class="f" data-for="ret oval red">Altura da água<span><input id="prof" inputmode="decimal" autocomplete="off" value="0,6">m</span></label>
+<label class="f" data-for="lit">Volume de água<span><input id="litros" inputmode="decimal" autocomplete="off" value="1000">litros</span></label></div>
+<small data-for="ret oval red">Meça só a parte com água. Se o fundo é inclinado, use a média entre o raso e o fundo.</small>
+<p id="vol" style="margin:0;font-weight:500"></p></fieldset>
+<fieldset><legend>O que você quer saber</legend>
+<div class="seg" role="radiogroup" aria-label="Tipo de cálculo">
+<label><input type="radio" name="mode" id="m-meta" value="meta" checked><span>Quanto gelo preciso</span></label>
+<label><input type="radio" name="mode" id="m-tenho" value="tenho"><span>Quanto meu gelo esfria</span></label></div>
+<label class="sl">Água agora <b id="o0"></b><input type="range" id="t0" min="5" max="40" step="0.5" value="30"></label>
+<label class="sl" data-mode="meta">Água que eu quero <b id="o1"></b><input type="range" id="t1" min="5" max="40" step="0.5" value="28"></label>
+<label class="f" data-mode="tenho">Gelo que eu tenho<span><input id="kg" inputmode="decimal" autocomplete="off" value="50">kg</span></label></fieldset>
+<fieldset><legend>O gelo</legend>
+<div class="row"><label class="f">Peso do saco<span><input id="saco" inputmode="decimal" autocomplete="off" value="5">kg</span></label>
+<label class="f">Preço do saco (opcional)<span><input id="preco" inputmode="decimal" autocomplete="off" value="">R$</span></label></div>
+<div class="seg" role="radiogroup" aria-label="Estado do gelo">
+<label><input type="radio" name="gelo" id="g-0" value="0"><span>Já derretendo</span></label>
+<label><input type="radio" name="gelo" id="g-10" value="10" checked><span>De saco, seco</span></label>
+<label><input type="radio" name="gelo" id="g-18" value="18"><span>Direto do freezer</span></label></div></fieldset>
+<fieldset><legend>Onde a piscina está</legend>
+<div class="seg" role="radiogroup" aria-label="Local da piscina">
+<label><input type="radio" name="marg" id="p-0" value="0"><span>Lugar fresco</span></label>
+<label><input type="radio" name="marg" id="p-10" value="10" checked><span>Sombra, +10%</span></label>
+<label><input type="radio" name="marg" id="p-25" value="25"><span>Sol forte, +25%</span></label></div>
+<small>Sol e ar quente esquentam a água enquanto o gelo derrete. Essa folga é uma estimativa.</small></fieldset>
+</form>
+<section class="cmp" id="cmp"><div class="in"><h2>Cada grau a menos pede mais gelo</h2><div id="bars"></div></div></section>
+<section class="in tips"><div><h2>Para o gelo render</h2><ul>
+<li>Coloque o gelo no fim da tarde ou à noite, sem sol na água.</li>
+<li>Ligue a bomba ou mexa a água, para esfriar por igual.</li>
+<li>Meça a temperatura antes e só entre depois que o gelo derreter.</li>
+<li>Se a piscina está cheia até a borda, retire um pouco de água antes.</li>
+<li>Use só gelo de água. Gelo seco solta gás carbônico e pode asfixiar.</li></ul></div>
+<div><h2>Como a conta é feita</h2><p>O calor que sai da água é igual ao calor que o gelo absorve para chegar a 0 °C, derreter e esquentar até a temperatura final.</p>
+<p>Valores usados: água 4,186 kJ/kg·°C, gelo 2,09 kJ/kg·°C e derretimento 334 kJ/kg. Consideramos o gelo a 0, −10 ou −18 °C, conforme a opção escolhida.</p>
+<p>O resultado é aproximado: vento, sol e o calor do piso mudam o valor real.</p></div></section>
+<section class="doa" id="doa" hidden><div class="in"><h2>Este app ajudou você?</h2>
+<p>Doe qualquer valor para o desenvolvedor melhorar este app e criar outros que ajudem mais pessoas. A doação é opcional.</p>
+<button type="button" class="main" id="doar" aria-expanded="false" aria-controls="pix">Doar com Pix</button>
+<div id="pix" hidden><div id="qr" data-qr></div><div>
+<label class="f" data-qr>Valor (opcional)<span><input id="doavalor" inputmode="decimal" autocomplete="off" placeholder="Escolher no banco">R$</span></label>
+<p data-qr>No computador, aponte o app do seu banco para o QR code. No celular, use o Pix copia e cola.</p>
+<p id="sochave">No app do seu banco, escolha pagar ou transferir com Pix, cole a chave abaixo e digite o valor que quiser.</p>
+<label for="cod" id="codl" style="font-weight:500">Pix copia e cola</label><textarea id="cod" readonly></textarea>
+<button type="button" id="copiar">Copiar</button> <span id="copiado" role="status"></span>
+<p data-qr style="margin:14px 0 0;overflow-wrap:anywhere">Se preferir, use a chave Pix: <b id="chave"></b></p></div></div></div></section></main>
+<div id="bar" aria-hidden="true"></div>
+<dialog id="guia" aria-labelledby="guiat"><h2 id="guiat">Coloque o app na tela inicial</h2><div class="sis">
+<div class="and"><h3>Android, no Chrome</h3><ol><li>Abra o link deste app no Chrome.</li><li>Toque nos três pontinhos, no canto da tela.</li><li>Escolha “Adicionar à tela inicial” ou “Instalar app” e confirme.</li></ol></div>
+<div class="ip"><h3>iPhone, no Safari</h3><ol><li>Abra o link deste app no Safari.</li><li>Toque em Compartilhar, o quadrado com a seta para cima.</li><li>Escolha “Adicionar à Tela de Início” e toque em Adicionar.</li></ol></div></div>
+<button type="button" id="fechar">Entendi</button></dialog>
+<script src="qrcode.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),C=4.186,CI=2.09,L=334;
+const ids=[...document.querySelectorAll('form input')].map(e=>e.id);
+const nf=(n,d=0)=>n.toLocaleString('pt-BR',{maximumFractionDigits:d});
+const brl=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const deg=n=>nf(n,1)+' °C';
+// Aceita "1,5", "1.5", "1.000" (só em litros e kg) e "1.234,5"
+function num(id){
+  let s=$(id).value.trim().replace(/\s/g,'');
+  if(s.includes(',')||((id==='litros'||id==='kg')&&/^\d{1,3}(\.\d{3})+$/.test(s)))s=s.replace(/\./g,'').replace(',','.');
+  const n=/^\d*\.?\d+$|^\d+\.$/.test(s)?+s:NaN;
+  const ok=n>0;$(id).setAttribute('aria-invalid',s!==''&&!ok);
+  return ok?n:NaN;
+}
+const pick=n=>document.querySelector(`input[name=${n}]:checked`).value;
+const absorb=(ti,tf)=>CI*ti+L+C*tf;
+const iceFor=(v,a,b,ti,m)=>v*C*(a-b)/absorb(ti,b)*(1+m);
+const finalT=(v,a,kg,ti,m)=>{const k=kg/(1+m);return Math.max(0,(v*C*a-k*(CI*ti+L))/(C*(v+k)))};
+const kgTxt=k=>nf(k,k<10?1:0)+' kg';
+// Escala do termômetro se ajusta à queda, para os dois valores ficarem legíveis
+function drawTherm(a,b){
+  const ok=b<a,e=ok?b:a,span=Math.max(8,(a-e)*1.6),hi=a+span*.15,Y=t=>24+(hi-t)/span*150,ya=Y(a),yb=Y(e),st=span>30?5:span>15?2:1;
+  const ty=Math.max(yb,ya+22);let k='';
+  for(let t=Math.ceil((hi-span)/st)*st;t<=hi;t+=st)k+=`<path d="M129 ${Y(t)}h${t%5?6:11}"/>`;
+  $('therm').innerHTML=`<defs><linearGradient id="mg" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${yb}" y2="225"><stop stop-color="#8ff3ff"/><stop offset=".5" stop-color="#3aa9d8"/><stop offset=".85" stop-color="#d0608f"/><stop offset="1" stop-color="#35c3e6"/></linearGradient></defs>
+<path d="M95 24a14 14 0 0 1 28 0V198a23 23 0 1 1-28 0Z" fill="#ffffff40" stroke="#d8f3fb" stroke-width="2.5"/>
+<path d="M103 ${yb}h12V206a15 15 0 1 1-12 0Z" fill="url(#mg)"/><circle cx="109" cy="${yb}" r="6" fill="#e6fdff"/>
+<g stroke="#d8f3fb" stroke-width="1.5" opacity=".8">${k}</g>
+<g stroke="#9be8fa" stroke-width="1.5" fill="none"><path stroke-dasharray="4 3" d="M74 ${ya}h20${ok?`M74 ${yb}h20`:''}"/>${ok&&yb-ya>14?`<path d="M80 ${ya+4}V${yb-5}m-4-5l4 5l4-5"/>`:''}</g>
+<g font-family="Rubik,sans-serif" font-size="16" fill="#fff"><text x="146" y="${ya+5}">${nf(a,1)} °C</text>${ok?`<text x="146" y="${ty+5}" font-weight="700">${nf(b,1)} °C</text><text x="70" y="${(ya+yb)/2+5}" text-anchor="end" fill="#b9f0fb" font-weight="500">−${nf(a-b,1)} °C</text>`:''}</g>`;
+}
+const cube=k=>{const t=k===null?'':kgTxt(k);$('ck').textContent=t;$('ck').className=t.length>7?'long':''};
+function show(lead,big,sub,extra,warn){
+  $('lead').textContent=lead;$('big').textContent=big;$('sub').hidden=!sub;$('sub').className=sub.includes('a menos que')?'down':'';$('sub').textContent=sub;$('extra').textContent=extra;
+  $('warn').hidden=!warn;$('warn').textContent=warn||'';
+  $('bar').textContent=big==='—'?lead:big+' · '+sub;
+}
+function calc(){
+  const shape=pick('shape'),mode=pick('mode'),ti=+pick('gelo'),m=pick('marg')/100,a=+$('t0').value,b=+$('t1').value;
+  document.querySelectorAll('[data-for]').forEach(e=>e.hidden=!e.dataset.for.split(' ').includes(shape));
+  document.querySelectorAll('[data-mode]').forEach(e=>e.hidden=e.dataset.mode!==mode);
+  $('o0').textContent=deg(a);$('o1').textContent=deg(b);
+  let area=0,v;
+  if(shape==='lit')v=num('litros');
+  else{area=shape==='red'?Math.PI*num('diam')**2/4:num('comp')*num('larg')*(shape==='oval'?Math.PI/4:1);v=area*num('prof')*1000}
+  $('vol').textContent=v>0?'Volume: '+nf(v)+' litros':'';
+  const saco=num('saco'),preco=num('preco');
+  $('cmp').hidden=!(v>0&&mode==='meta');
+  if(!(v>0)){cube(null);drawTherm(a,mode==='meta'?b:a);return show('Confira as medidas da piscina','—','','','')}
+  const cold=t=>t<15?'Água abaixo de 15 °C pode causar choque térmico. Entre aos poucos, fique pouco tempo e nunca sozinho. Crianças, gestantes e quem tem problema de coração não devem entrar sem orientação médica.':'';
+  const rise=k=>area?` O nível da água sobe cerca de ${nf(k/area/10,1)} cm.`:'';
+  if(mode==='meta'){
+    bars(v,a,b,ti,m);drawTherm(a,b);
+    if(b>=a){cube(null);return show('A água já está nessa temperatura ou mais fria','0 kg','Nenhum gelo necessário','Escolha uma temperatura menor que a de agora.','')}
+    const k=iceFor(v,a,b,ti,m),n=saco>0?Math.ceil(k/saco-1e-9):0;
+    cube(k);
+    show(`Para ir de ${deg(a)} a ${deg(b)}, coloque`,kgTxt(k),n?`${nf(n)} ${n>1?'sacos':'saco'} de ${nf(saco,1)} kg`+(preco>0?', '+brl(n*preco):''):'Informe o peso do saco',
+      `Isso é ${nf(k/v*100,1)}% do peso da água.`+rise(k),cold(b));
+  }else{
+    const k=num('kg');
+    if(!(k>0)){cube(null);drawTherm(a,a);return show('Informe quantos quilos de gelo você tem','—','','','')}
+    const f=finalT(v,a,k,ti,m);drawTherm(a,f);cube(k);
+    show(`Com ${kgTxt(k)} de gelo, a água chega a`,deg(f),f>0?`${nf(a-f,1)} °C a menos que agora`:'Vai sobrar gelo sem derreter',rise(k).trim(),cold(f));
+  }
+}
+function bars(v,a,b,ti,m){
+  const top=Math.ceil(a)-1,list=[];
+  for(let t=top;t>=5&&list.length<8;t--)list.push(t);
+  if(b<a&&!list.includes(b)){if(list.length>7)list.pop();list.push(b);list.sort((x,y)=>y-x)}
+  const ks=list.map(t=>iceFor(v,a,t,ti,m)),mx=Math.max(...ks);
+  $('bars').innerHTML=list.map((t,i)=>`<button type="button" data-t="${t}" aria-pressed="${t===b}"><span>${deg(t)}</span><i style="width:${ks[i]/mx*100}%"></i><em>${kgTxt(ks[i])}</em></button>`).join('');
+}
+$('bars').addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;const t=x.dataset.t;$('t1').value=t;changed();$('bars').querySelector(`[data-t="${t}"]`)?.focus({preventScroll:true})});
+const state=()=>Object.fromEntries(ids.map(i=>[i,$(i).type==='radio'?$(i).checked:$(i).value]));
+function load(d){if(d)for(const i of ids)if(i in d){if($(i).type==='radio'){if(d[i]===true)$(i).checked=true}else $(i).value=String(d[i])}}
+function changed(){calc();try{localStorage.setItem('gelo-piscina',JSON.stringify(state()))}catch{}}
+$('form').addEventListener('input',changed);
+$('padrao').addEventListener('click',()=>{$('form').reset();try{localStorage.removeItem('gelo-piscina')}catch{}calc()});
+$('form').addEventListener('submit',e=>e.preventDefault());
+try{load(JSON.parse(localStorage.getItem('gelo-piscina')))}catch{}
+calc();
+// Instalação: um toque quando o navegador oferece (só com o app em endereço próprio); senão, passo a passo
+let inst=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e});
+addEventListener('appinstalled',()=>{$('instalar').hidden=true});
+if(matchMedia('(display-mode:standalone)').matches||navigator.standalone)$('instalar').hidden=true;
+if(/iPhone|iPad|iPod/.test(navigator.userAgent))$('guia').classList.add('ios');
+$('instalar').addEventListener('click',()=>{if(inst){inst.prompt();inst=null}else $('guia').showModal()});
+$('fechar').addEventListener('click',()=>$('guia').close());
+$('guia').addEventListener('click',e=>{if(e.target===$('guia'))$('guia').close()});
+// Doação por Pix: sem chave, a seção fica escondida; sem nome ou cidade, mostra só a chave, sem QR code
+// nome e cidade são campos obrigatórios do código Pix
+const PIX={chave:'f9b48dd8-b3ca-4c9f-b288-1a8d3e0b6cc9',nome:'Gelo na piscina',cidade:'Brasil'};
+function brcode(p,valor){
+  const f=(i,v)=>i+String(v.length).padStart(2,'0')+v;
+  const t=(x,n)=>x.normalize('NFD').replace(/[^\x20-\x7e]/g,'').toUpperCase().slice(0,n).trim();
+  const s=f('00','01')+f('26',f('00','br.gov.bcb.pix')+f('01',p.chave))+f('52','0000')+f('53','986')+(valor>0?f('54',valor.toFixed(2)):'')+f('58','BR')+f('59',t(p.nome,25))+f('60',t(p.cidade,15))+f('62',f('05','***'))+'6304';
+  let c=0xffff;for(const ch of s){c^=ch.charCodeAt(0)<<8;for(let i=0;i<8;i++)c=(c&0x8000?c<<1^0x1021:c<<1)&0xffff}
+  return s+c.toString(16).toUpperCase().padStart(4,'0');
+}
+const full=!!(PIX.chave&&PIX.nome&&PIX.cidade&&window.qrcode);
+function pix(){
+  if(!full){$('cod').value=PIX.chave;return}
+  const c=brcode(PIX,num('doavalor'));$('cod').value=c;$('copiado').textContent='';
+  const q=qrcode(0,'M');q.addData(c);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:4,margin:16,scalable:true});
+}
+if(PIX.chave){
+  $('doa').hidden=false;document.querySelectorAll('[data-qr]').forEach(e=>e.hidden=!full);$('sochave').hidden=full;$('pix').classList.toggle('one',!full);
+  if(!full)$('codl').textContent='Chave Pix';$('copiar').textContent=full?'Copiar código':'Copiar chave';
+  $('chave').textContent=PIX.chave;
+  $('doar').addEventListener('click',()=>{const o=$('pix').hidden;$('pix').hidden=!o;$('doar').setAttribute('aria-expanded',o);if(o)pix()});
+  if(full&&innerWidth>900)$('doar').click();
+  $('doavalor').addEventListener('input',pix);
+  $('copiar').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('cod').value);$('copiado').textContent=full?'Código copiado':'Chave copiada'}catch{$('cod').focus();$('cod').select();$('copiado').textContent='Selecionado: copie manualmente'}});
+}
+const hot=window.claude?.hot;hot?.snapshot?.(state);hot?.ready?.(d=>{if(d&&Object.keys(d).length){load(d);calc()}});
+}
+</script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+</body></html>
