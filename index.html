@@ -68,11 +68,10 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bor
 .cmp i{display:block;height:22px;border-radius:6px;background:light-dark(#4db4c4,#3d92a3)}
 .cmp button[aria-pressed=true]{font-weight:700}.cmp button[aria-pressed=true] i{background:var(--hot)}
 .cmp em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
-.tips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 56px;padding-block:36px 48px}
 dialog{width:min(480px,calc(100vw - 32px));max-height:calc(100% - 32px);overflow:auto;border:0;border-radius:18px;padding:24px;background:var(--bg);color:var(--ink)}dialog::backdrop{background:#04294ab3}
 dialog h3{font-size:18px;margin:18px 0 6px}dialog ol{margin:0;padding-left:22px}dialog li{margin-bottom:6px}dialog h2{margin:0}dialog .sis{display:flex;flex-direction:column}
 dialog.ios .and{order:2}dialog button{margin-top:20px;width:100%;min-height:44px;border:0;border-radius:10px;background:var(--btn);color:var(--btnink);font:500 16px Rubik,sans-serif;cursor:pointer}
-.doa{background:var(--soft);padding-block:36px}.doa p{margin:0 0 16px;max-width:62ch}
+.doa{padding-block:36px}.doa p{margin:0 0 16px;max-width:62ch}
 .doa button{min-height:44px;padding:8px 20px;border:1.5px solid var(--btn);border-radius:10px;background:none;color:inherit;font:500 16px Rubik,sans-serif;cursor:pointer}
 .doa button.main{background:var(--btn);color:var(--btnink);animation:pulsa 2.4s ease-in-out infinite}
 @keyframes pulsa{0%,40%,100%{opacity:1}70%{opacity:.65}}
@@ -82,8 +81,6 @@ dialog.ios .and{order:2}dialog button{margin-top:20px;width:100%;min-height:44px
 #pix .f{max-width:260px;margin-bottom:14px}#cod{display:block;width:100%;height:92px;margin:4px 0 12px;padding:10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:inherit;font:14px/1.4 ui-monospace,monospace;resize:none;overflow-wrap:anywhere}
 #pix.one{grid-template-columns:minmax(0,560px)}#pix.one #cod{height:64px}
 @media(max-width:560px){#pix{grid-template-columns:minmax(0,1fr)}#qr{width:220px;margin:auto}}
-@media(max-width:680px){.tips{grid-template-columns:minmax(0,1fr)}}
-.tips ul{margin:0;padding-left:20px}.tips li{margin-bottom:8px}.tips p{margin:0 0 10px}
 #bar{display:none}
 @media(max-width:680px){#bar{display:block;position:sticky;bottom:0;background:var(--deep);color:#fff;text-align:center;padding:10px 16px;font-weight:500}}
 </style></head><body>
@@ -127,15 +124,6 @@ dialog.ios .and{order:2}dialog button{margin-top:20px;width:100%;min-height:44px
 <small>Sol e ar quente esquentam a água enquanto o gelo derrete. Essa folga é uma estimativa.</small></fieldset>
 </form>
 <section class="cmp" id="cmp"><div class="in"><h2>Cada grau a menos pede mais gelo</h2><div id="bars"></div></div></section>
-<section class="in tips"><div><h2>Para o gelo render</h2><ul>
-<li>Coloque o gelo no fim da tarde ou à noite, sem sol na água.</li>
-<li>Ligue a bomba ou mexa a água, para esfriar por igual.</li>
-<li>Meça a temperatura antes e só entre depois que o gelo derreter.</li>
-<li>Se a piscina está cheia até a borda, retire um pouco de água antes.</li>
-<li>Use só gelo de água. Gelo seco solta gás carbônico e pode asfixiar.</li></ul></div>
-<div><h2>Como a conta é feita</h2><p>O calor que sai da água é igual ao calor que o gelo absorve para chegar a 0 °C, derreter e esquentar até a temperatura final.</p>
-<p>Valores usados: água 4,186 kJ/kg·°C, gelo 2,09 kJ/kg·°C e derretimento 334 kJ/kg. Consideramos o gelo a 0, −10 ou −18 °C, conforme a opção escolhida.</p>
-<p>O resultado é aproximado: vento, sol e o calor do piso mudam o valor real.</p></div></section>
 <section class="doa" id="doa" hidden><div class="in"><h2>Este app ajudou você?</h2>
 <p>Doe qualquer valor para o desenvolvedor melhorar este app e criar outros que ajudem mais pessoas. A doação é opcional.</p>
 <button type="button" class="main" id="doar" aria-expanded="false" aria-controls="pix">Doar com Pix</button>
