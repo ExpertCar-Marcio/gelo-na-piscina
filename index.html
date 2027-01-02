@@ -259,7 +259,7 @@ function pix(){
 }
 // Medicao dos anuncios: o script da Meta so carrega quando a pessoa toca para doar ou copia o codigo.
 // Nao envia o valor nem a chave Pix. Doar = evento Donate (uma vez por visita); copiar = PixCopiado.
-const PIXEL='',feito=new Set();
+const PIXEL='2383460415766563',feito=new Set();
 function medir(ev){
   if(!PIXEL||location.hostname!=='gelo.expertcartreinamento.com.br'||feito.has(ev))return;feito.add(ev);
   if(!window.fbq){
