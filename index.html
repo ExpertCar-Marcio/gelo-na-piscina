@@ -129,7 +129,7 @@ dialog.ios .and{order:2}dialog button{margin-top:20px;width:100%;min-height:44px
 <section class="cmp" id="cmp"><div class="in"><h2>Cada grau a menos pede mais gelo</h2><div id="bars"></div></div></section>
 <section class="doa" id="doa" hidden><div class="in"><h2>Este app ajudou você?</h2>
 <p>Doe qualquer valor para o desenvolvedor melhorar este app e criar outros que ajudem mais pessoas. A doação é opcional.</p>
-<p><small style="margin:0">Ao tocar em doar ou copiar, a Meta (Instagram e Facebook) recebe um aviso do toque, para medir os anúncios. O valor e a chave Pix não são enviados.</small></p>
+<p id="avisometa" hidden><small style="margin:0">Ao tocar em doar ou copiar, a Meta (Instagram e Facebook) recebe um aviso do toque, para medir os anúncios. O valor e a chave Pix não são enviados.</small></p>
 <button type="button" class="main" id="doar" aria-expanded="false" aria-controls="pix">Doar com Pix</button>
 <div id="pix" hidden><div id="qr" data-qr></div><div>
 <label class="f" data-qr>Valor (opcional)<span><input id="doavalor" inputmode="decimal" autocomplete="off" placeholder="Preencher o valor">R$</span></label>
@@ -259,9 +259,9 @@ function pix(){
 }
 // Medicao dos anuncios: o script da Meta so carrega quando a pessoa toca para doar ou copia o codigo.
 // Nao envia o valor nem a chave Pix. Doar = evento Donate (uma vez por visita); copiar = PixCopiado.
-const PIXEL='999557492236135',feito=new Set();
+const PIXEL='',feito=new Set();
 function medir(ev){
-  if(location.hostname!=='gelo.expertcartreinamento.com.br'||feito.has(ev))return;feito.add(ev);
+  if(!PIXEL||location.hostname!=='gelo.expertcartreinamento.com.br'||feito.has(ev))return;feito.add(ev);
   if(!window.fbq){
     const f=window.fbq=window._fbq=function(){f.callMethod?f.callMethod.apply(f,arguments):f.queue.push(arguments)};
     f.push=f;f.loaded=true;f.version='2.0';f.queue=[];
@@ -270,6 +270,7 @@ function medir(ev){
   }
   if(ev==='Donate')fbq('track',ev);else fbq('trackCustom',ev);
 }
+$('avisometa').hidden=!PIXEL;
 if(PIX.chave){
   $('doa').hidden=false;document.querySelectorAll('[data-qr]').forEach(e=>e.hidden=!full);$('sochave').hidden=full;$('pix').classList.toggle('one',!full);
   if(!full)$('codl').textContent='Chave Pix';$('copiar').textContent=full?'Copiar código':'Copiar chave';
