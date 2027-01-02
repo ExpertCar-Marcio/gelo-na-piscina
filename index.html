@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gelo na piscina</title>
 <meta name="description" content="Calcule quanto gelo colocar na piscina para baixar a temperatura da água.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icone-180.png"><link rel="icon" href="icone-192.png"><meta name="theme-color" content="#ffdf85"><meta name="apple-mobile-web-app-title" content="Gelo na piscina">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://connect.facebook.net; connect-src 'self' https://connect.facebook.net https://www.facebook.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.facebook.com; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icone-180.png"><link rel="icon" href="icone-192.png"><meta name="theme-color" content="#ffdf85"><meta name="apple-mobile-web-app-title" content="Gelo na piscina">
 <style>
 @font-face{font-family:Rubik;src:url(rubik.woff2) format("woff2");font-weight:300 900;font-display:swap}
 :root{color-scheme:light dark;--bg:light-dark(#fff,#062a35);--ink:light-dark(#0b2f3a,#e9f8fa);--deep:#00505f;--line:light-dark(#7d989f,#5f8b96);--soft:light-dark(#e2f5f6,#0d3c49);--hot:#ff5b3a;--btn:light-dark(#08748b,#8fe3ec);--btnink:light-dark(#fff,#062a35);--err:light-dark(#b3260b,#ffb09f)}
@@ -129,6 +129,7 @@ dialog.ios .and{order:2}dialog button{margin-top:20px;width:100%;min-height:44px
 <section class="cmp" id="cmp"><div class="in"><h2>Cada grau a menos pede mais gelo</h2><div id="bars"></div></div></section>
 <section class="doa" id="doa" hidden><div class="in"><h2>Este app ajudou você?</h2>
 <p>Doe qualquer valor para o desenvolvedor melhorar este app e criar outros que ajudem mais pessoas. A doação é opcional.</p>
+<p><small style="margin:0">Ao tocar em doar ou copiar, a Meta (Instagram e Facebook) recebe um aviso do toque, para medir os anúncios. O valor e a chave Pix não são enviados.</small></p>
 <button type="button" class="main" id="doar" aria-expanded="false" aria-controls="pix">Doar com Pix</button>
 <div id="pix" hidden><div id="qr" data-qr></div><div>
 <label class="f" data-qr>Valor (opcional)<span><input id="doavalor" inputmode="decimal" autocomplete="off" placeholder="Preencher o valor">R$</span></label>
@@ -256,14 +257,27 @@ function pix(){
   const c=brcode(PIX,num('doavalor'));$('cod').value=c;$('copiado').textContent='';
   const q=qrcode(0,'M');q.addData(c);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:4,margin:16,scalable:true});
 }
+// Medicao dos anuncios: o script da Meta so carrega quando a pessoa toca para doar ou copia o codigo.
+// Nao envia o valor nem a chave Pix. Doar = evento Donate (uma vez por visita); copiar = PixCopiado.
+const PIXEL='999557492236135',feito=new Set();
+function medir(ev){
+  if(location.hostname!=='gelo.expertcartreinamento.com.br'||feito.has(ev))return;feito.add(ev);
+  if(!window.fbq){
+    const f=window.fbq=window._fbq=function(){f.callMethod?f.callMethod.apply(f,arguments):f.queue.push(arguments)};
+    f.push=f;f.loaded=true;f.version='2.0';f.queue=[];
+    const s=document.createElement('script');s.async=true;s.src='https://connect.facebook.net/en_US/fbevents.js';document.head.append(s);
+    f('set','autoConfig',false,PIXEL);f('init',PIXEL);
+  }
+  if(ev==='Donate')fbq('track',ev);else fbq('trackCustom',ev);
+}
 if(PIX.chave){
   $('doa').hidden=false;document.querySelectorAll('[data-qr]').forEach(e=>e.hidden=!full);$('sochave').hidden=full;$('pix').classList.toggle('one',!full);
   if(!full)$('codl').textContent='Chave Pix';$('copiar').textContent=full?'Copiar código':'Copiar chave';
   $('chave').textContent=PIX.chave;
-  $('doar').addEventListener('click',()=>{const o=$('pix').hidden;$('pix').hidden=!o;$('doar').setAttribute('aria-expanded',o);if(o)pix()});
+  $('doar').addEventListener('click',e=>{if(e.isTrusted)medir('Donate');const o=$('pix').hidden;$('pix').hidden=!o;$('doar').setAttribute('aria-expanded',o);if(o)pix()});
   if(full&&innerWidth>900)$('doar').click();
   $('doavalor').addEventListener('input',pix);
-  $('copiar').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('cod').value);$('copiado').textContent=full?'Código copiado':'Chave copiada'}catch{$('cod').focus();$('cod').select();$('copiado').textContent='Selecionado: copie manualmente'}});
+  $('copiar').addEventListener('click',async e=>{if(e.isTrusted){medir('Donate');medir('PixCopiado')}try{await navigator.clipboard.writeText($('cod').value);$('copiado').textContent=full?'Código copiado':'Chave copiada'}catch{$('cod').focus();$('cod').select();$('copiado').textContent='Selecionado: copie manualmente'}});
 }
 const hot=window.claude?.hot;hot?.snapshot?.(state);hot?.ready?.(d=>{if(d&&Object.keys(d).length){load(d);calc()}});
 }
